@@ -109,6 +109,20 @@ export function WebView({ tabId, isActive }: WebViewProps) {
     setCurrentUrl(tab?.url || '')
   }, [tab?.url])
 
+  // Load URL when tab becomes active or URL changes (single source of truth)
+  useEffect(() => {
+    const webview = webviewRef.current
+    if (!isActive || !webview || !tab?.url) return
+    const timer = setTimeout(() => {
+      try {
+        if (webview.getURL() !== tab.url) {
+          webview.loadURL(tab.url).catch(() => {})
+        }
+      } catch {}
+    }, 150)
+    return () => clearTimeout(timer)
+  }, [isActive, tab?.url])
+
   useEffect(() => {
     return () => {
       if (!isActive) {
